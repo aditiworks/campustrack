@@ -7,6 +7,7 @@ CampusTrack AI is a MERN application for managing college equipment using simula
 - Register and edit assets, with unique asset codes and RFID tags.
 - Simulate RFID scans at five campus checkpoints.
 - Store each observation in MongoDB and display the asset’s last observed location.
+- Explore the interactive campus reader schematic and filter assets by checkpoint.
 - Detect unknown tags, restricted zones, unapproved exit-area observations, overdue loans and assets without a recent RFID observation.
 - Acknowledge and resolve monitoring alerts.
 - Check equipment out to a borrower and record its return.
@@ -38,7 +39,7 @@ The assistant queries the asset, alert and scan collections. When Ollama is conf
 
 ```text
 client/src/App.jsx        Dashboard and user workflows
-client/src/components/   Asset registration and detail dialogs
+client/src/components/   Asset dialogs and interactive campus reader schematic
 client/src/api.js         Shared HTTP API client
 server/src/app.js         Express endpoints and error handling
 server/src/models.js      Mongoose schemas

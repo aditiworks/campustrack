@@ -7,7 +7,10 @@ import {
   CheckCircle2,
   ChevronRight,
   Cpu,
-  LayoutDashboard,
+  Laptop,
+  Camera,
+  Presentation,
+  FlaskConical,
   MapPin,
   Package,
   Plus,
@@ -21,14 +24,21 @@ import { api, post } from "./api.js";
 import { fmtDate } from "./formatters.js";
 import AssetForm from "./components/AssetForm.jsx";
 import AssetDetail from "./components/AssetDetail.jsx";
+import CampusNetwork from "./components/CampusNetwork.jsx";
 
 const links = [
-  ["Overview", LayoutDashboard],
-  ["Assets", Package],
-  ["RFID simulator", Radio],
-  ["Alerts", AlertTriangle],
-  ["AI assistant", Sparkles],
+  "Overview",
+  "Assets",
+  "RFID simulator",
+  "Alerts",
+  "AI assistant",
 ];
+const categoryIcons = {
+  Laptop,
+  Projector: Presentation,
+  Camera,
+  "Lab Equipment": FlaskConical,
+};
 export default function App() {
   const [page, setPage] = useState("Overview");
   const [data, setData] = useState({
@@ -38,6 +48,7 @@ export default function App() {
     alerts: [],
   });
   const [loading, setLoading] = useState(true);
+  const [connected, setConnected] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
@@ -58,8 +69,10 @@ export default function App() {
         ["/assets", "/readers", "/scans", "/alerts"].map((path) => api(path)),
       );
       setData({ assets, readers, scans, alerts });
+      setConnected(true);
       setError("");
     } catch (err) {
+      setConnected(false);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -214,50 +227,62 @@ export default function App() {
   }
   return (
     <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">
-            <Box size={25} />
-          </div>
-          <div>
-            CampusTrack<span>AI ASSET MONITORING</span>
+      <header className="site-header">
+        <div className="header-inner">
+          <button
+            className="brand"
+            onClick={() => {
+              setPage("Overview");
+              setError("");
+            }}
+            aria-label="CampusTrack home"
+          >
+            <div className="brand-icon">
+              <Box size={23} strokeWidth={2.2} />
+            </div>
+            <span>
+              campus<span className="brand-accent">track</span>
+              <span className="brand-period">.</span>
+            </span>
+          </button>
+          <nav aria-label="Main navigation">
+            {links.map((label) => (
+              <button
+                key={label}
+                className={page === label ? "nav active" : "nav"}
+                aria-label={label}
+                aria-current={page === label ? "page" : undefined}
+                onClick={() => {
+                  setPage(label);
+                  setError("");
+                  if (label === "Assets") setSearch("");
+                }}
+              >
+                <span className="nav-label">{label}</span>
+                <span className="nav-label-compact">
+                  {label === "RFID simulator"
+                    ? "Scan"
+                    : label === "AI assistant"
+                      ? "Assistant"
+                      : label}
+                </span>
+                {label === "Alerts" && openAlerts.length > 0 && (
+                  <b className="badge">{openAlerts.length}</b>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="header-status">
+            <span className={`system ${connected ? "" : "unavailable"}`}>
+              <span className="status-dot" />
+              {loading ? "Connecting" : connected ? "Live" : "Offline"}
+            </span>
+            <span className="header-divider" />
+            <span className="demo-label">Demo campus</span>
           </div>
         </div>
-        <nav>
-          {links.map(([label, Icon]) => (
-            <button
-              key={label}
-              className={page === label ? "nav active" : "nav"}
-              onClick={() => {
-                setPage(label);
-                setError("");
-              }}
-            >
-              <Icon size={19} />
-              {label}
-              {label === "Alerts" && openAlerts.length > 0 && (
-                <b className="badge">{openAlerts.length}</b>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-foot">
-          <span className="status-dot" /> Simulation environment
-          <small>RFID-powered campus intelligence</small>
-        </div>
-      </aside>
+      </header>
       <main>
-        <header className="topbar">
-          <span>
-            <span className="muted">Workspace</span>
-            <ChevronRight size={15} />
-            {page}
-          </span>
-          <span className="system">
-            <span className="status-dot" />{" "}
-            {error ? "Check connection" : "Monitoring active"}
-          </span>
-        </header>
         <div className="content">
           {error && (
             <div className="error banner">
@@ -275,78 +300,100 @@ export default function App() {
                 <>
                   <div className="page-heading">
                     <div>
-                      <p className="eyebrow">CAMPUS OPERATIONS</p>
+                      <p className="eyebrow">
+                        {new Date().toLocaleDateString(undefined, {
+                          weekday: "long",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </p>
                       <h1>Asset overview</h1>
                       <p className="muted">
-                        Monitor equipment movement across your campus.
+                        Last-known locations from campus RFID checkpoints.
                       </p>
                     </div>
-                    <button className="primary" onClick={() => setAdding(true)}>
-                      <Plus size={18} /> Register asset
-                    </button>
+                    <div className="heading-actions">
+                      <button
+                        className="secondary"
+                        onClick={() => setPage("RFID simulator")}
+                      >
+                        <Radio size={16} /> Simulate scan
+                      </button>
+                      <button
+                        className="primary"
+                        onClick={() => setAdding(true)}
+                      >
+                        <Plus size={18} /> Register asset
+                      </button>
+                    </div>
                   </div>
                   <div className="stats">
                     {statCards.map(([label, count, Icon, desc]) => (
-                      <article className="stat" key={label}>
+                      <article
+                        className={`stat ${label === "Active alerts" && count > 0 ? "attention" : ""}`}
+                        key={label}
+                      >
                         <div className="row">
                           <span>{label}</span>
-                          <div className="stat-icon">
-                            <Icon size={20} />
-                          </div>
+                          <Icon size={19} strokeWidth={1.7} />
                         </div>
                         <strong>{count}</strong>
                         <small>{desc}</small>
                       </article>
                     ))}
                   </div>
-                  <div className="dashboard-grid">
-                    <section className="panel">
+                  <div className="dashboard-grid overview-grid">
+                    <CampusNetwork
+                      readers={data.readers}
+                      assets={data.assets}
+                      onOpenZone={(zone) => {
+                        setSearch(zone);
+                        setPage("Assets");
+                      }}
+                    />
+                    <section className="panel insights-panel">
                       <div className="panel-head">
                         <div>
-                          <h2>Campus locations</h2>
-                          <p className="muted">Assets by last observed zone</p>
+                          <h2>Needs attention</h2>
+                          <p className="muted">
+                            Generated by the monitoring agent
+                          </p>
                         </div>
-                        <MapPin size={20} />
-                      </div>
-                      {data.readers.map((reader) => {
-                        const count = data.assets.filter(
-                          (a) => a.lastZone === reader.zone,
-                        ).length;
-                        return (
-                          <div className="location-row" key={reader._id}>
-                            <div className="location-icon">
-                              <Radio size={16} />
-                            </div>
-                            <div>
-                              <strong>{reader.zone}</strong>
-                              <small>{reader.name}</small>
-                            </div>
-                            <div className="location-count">
-                              {count}
-                              <small>assets</small>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </section>
-                    <section className="panel">
-                      <div className="panel-head">
-                        <div>
-                          <h2>Agent insights</h2>
-                          <p className="muted">Automated monitoring</p>
-                        </div>
-                        <Sparkles size={20} />
+                        <span className="notification-count">
+                          {openAlerts.length}
+                        </span>
                       </div>
                       {alertsList(openAlerts.slice(0, 3))}
-                      <button
-                        className="text-button"
-                        onClick={() => setPage("Alerts")}
-                      >
-                        View all alerts <ArrowUpRight size={15} />
-                      </button>
+                      <div className="insight-footer">
+                        <button
+                          className="agent-action"
+                          disabled={busy}
+                          onClick={() => {
+                            setPage("AI assistant");
+                            ask(
+                              openAlerts[0]?.asset?.assetCode
+                                ? `Why was ${openAlerts[0].asset.assetCode} flagged?`
+                                : "Summarize campus monitoring alerts.",
+                            );
+                          }}
+                        >
+                          <Sparkles size={19} />
+                          <span>
+                            <strong>Ask Campus AI</strong>
+                            <small>Understand monitoring alerts</small>
+                          </span>
+                          <ArrowUpRight size={16} />
+                        </button>
+                        <button
+                          className="text-button"
+                          onClick={() => setPage("Alerts")}
+                        >
+                          View all alerts <ArrowUpRight size={15} />
+                        </button>
+                      </div>
                     </section>
                   </div>
-                  <section className="panel">
+                  <section className="panel activity-panel">
                     <div className="panel-head">
                       <div>
                         <h2>Recent RFID activity</h2>
@@ -354,12 +401,9 @@ export default function App() {
                           Latest observations from campus readers
                         </p>
                       </div>
-                      <button
-                        className="secondary"
-                        onClick={() => setPage("RFID simulator")}
-                      >
-                        <Radio size={16} /> Simulate scan
-                      </button>
+                      <span className="muted activity-count">
+                        {data.scans.length} recent events
+                      </span>
                     </div>
                     {movements()}
                   </section>
@@ -405,35 +449,46 @@ export default function App() {
                           </tr>
                         </thead>
                         <tbody>
-                          {filtered.map((asset) => (
-                            <tr key={asset._id}>
-                              <td>
-                                <strong>{asset.name}</strong>
-                                <small>
-                                  {asset.assetCode} · {asset.category}
-                                </small>
-                              </td>
-                              <td className="mono">{asset.tagId}</td>
-                              <td>{asset.lastZone || "Unobserved"}</td>
-                              <td>
-                                <span
-                                  className={`pill ${asset.checkout?.borrower ? "medium" : "success"}`}
-                                >
-                                  {asset.checkout?.borrower
-                                    ? "On loan"
-                                    : "Available"}
-                                </span>
-                              </td>
-                              <td>
-                                <button
-                                  className="secondary"
-                                  onClick={() => setSelectedId(asset._id)}
-                                >
-                                  Details <ChevronRight size={15} />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
+                          {filtered.map((asset) => {
+                            const AssetIcon =
+                              categoryIcons[asset.category] || Package;
+                            return (
+                              <tr key={asset._id}>
+                                <td>
+                                  <div className="asset-cell">
+                                    <span className="asset-glyph">
+                                      <AssetIcon size={21} strokeWidth={1.7} />
+                                    </span>
+                                    <div>
+                                      <strong>{asset.name}</strong>
+                                      <small>
+                                        {asset.assetCode} · {asset.category}
+                                      </small>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="mono">{asset.tagId}</td>
+                                <td>{asset.lastZone || "Unobserved"}</td>
+                                <td>
+                                  <span
+                                    className={`pill ${asset.checkout?.borrower ? "medium" : "success"}`}
+                                  >
+                                    {asset.checkout?.borrower
+                                      ? "On loan"
+                                      : "Available"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    className="secondary"
+                                    onClick={() => setSelectedId(asset._id)}
+                                  >
+                                    Details <ChevronRight size={15} />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                       {!filtered.length && (
