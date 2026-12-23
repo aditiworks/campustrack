@@ -3,7 +3,7 @@
 <!-- Animated Wave Header -->
 <img src="docs/images/banner.svg" width="100%" alt="CampusTrack AI Banner" />
 
-# CampusTrack AI
+# CampusTrack AI Agent
 
 **MERN stack | RFID simulation | Local Ollama assistant**
 
