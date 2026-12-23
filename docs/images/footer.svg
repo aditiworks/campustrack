@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="95" viewBox="0 0 1200 95" role="img" aria-label="CampusTrack AI footer">
+  <defs><linearGradient id="bg"><stop stop-color="#0891b2"/><stop offset=".5" stop-color="#134e4a"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+  <path d="M0 25Q150 -5 300 22T600 22T900 22T1200 25V95H0Z" fill="url(#bg)"/>
+  <text x="600" y="65" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#e0f2fe">CampusTrack AI</text>
+</svg>
