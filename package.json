@@ -7,7 +7,9 @@
     "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
     "start": "npm run start -w server",
     "build": "npm run build -w client",
-    "test": "npm run test -w server",
+    "test": "npm run test -w server && npm run test -w client",
+    "evaluate:ai": "npm run evaluate:ai -w server",
+    "evaluate:ai:extended": "npm run evaluate:ai -w server -- --extended",
     "seed": "npm run seed -w server"
   },
   "devDependencies": { "concurrently": "^9.1.2" }

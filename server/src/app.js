@@ -151,13 +151,14 @@ app.get(
 app.post(
   "/api/scans",
   asyncRoute(async (req, res) => {
+    const receivedAt = new Date();
     const tagId = text(req.body.tagId).toUpperCase();
     const readerId = text(req.body.readerId);
     const eventId =
       req.body.eventId === undefined ? randomUUID() : text(req.body.eventId);
     const observedAt =
       req.body.observedAt === undefined
-        ? new Date()
+        ? receivedAt
         : new Date(req.body.observedAt);
     const source = req.body.source || "reader";
     if (
@@ -167,7 +168,7 @@ app.post(
       [tagId, readerId, eventId].some((value) => value.length > 128) ||
       !["reader", "simulator"].includes(source) ||
       !Number.isFinite(observedAt.getTime()) ||
-      observedAt.getTime() > Date.now() + 60000
+      observedAt.getTime() > receivedAt.getTime() + 60000
     )
       return fail(
         res,
@@ -178,7 +179,7 @@ app.post(
       tagId,
       readerId,
       eventId,
-      observedAt,
+      observedAt: new Date(Math.min(observedAt.getTime(), receivedAt.getTime())),
       source,
     });
     if (result.error) return fail(res, result.status, result.error);

@@ -39,6 +39,7 @@ test("registration, validation, scan ingestion, alert lifecycle and assistant", 
     .send(payload)
     .expect(201);
   const id = created.body._id;
+  await Asset.updateOne({ _id: id }, { $set: { lastSeenAt: null } });
   await request(app).post("/api/assets").send(payload).expect(409);
   await request(app).post("/api/assets").send({}).expect(400);
   await request(app)
@@ -64,6 +65,11 @@ test("registration, validation, scan ingestion, alert lifecycle and assistant", 
     })
     .expect(201);
   assert.equal(gate.body.alerts[0].type, "unauthorized_exit");
+  // Submitting the same eventId with a different readerId is a conflict.
+  await request(app)
+    .post("/api/scans")
+    .send({ ...scan, eventId: "first", readerId: "GATE" })
+    .expect(409);
   await request(app).post("/api/scans").send(scan).expect(201);
   await request(app)
     .post("/api/scans")
@@ -99,4 +105,26 @@ test("registration, validation, scan ingestion, alert lifecycle and assistant", 
     .expect(409);
   await request(app).post(`/api/assets/${id}/return`).send({}).expect(200);
   await request(app).post(`/api/assets/${id}/return`).send({}).expect(409);
+
+  // A reader with a small amount of clock skew cannot set the asset's location in the future.
+  const skewed = await request(app)
+    .post("/api/scans")
+    .send({ ...scan, eventId: "clock-skew", observedAt: new Date(Date.now() + 30000).toISOString() })
+    .expect(201);
+  assert.ok(new Date(skewed.body.event.observedAt) <= new Date());
+  assert.equal(skewed.body.asset.lastSeenAt, skewed.body.event.observedAt);
+  await request(app)
+    .post("/api/scans")
+    .send({ ...scan, eventId: "excessive-clock-skew", observedAt: new Date(Date.now() + 120000).toISOString() })
+    .expect(400);
+
+  const unobserved = await Asset.create({
+    ...payload,
+    assetCode: "LT-STALE",
+    tagId: "E200STALE",
+    lastSeenAt: null,
+    createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+  });
+  const policies = await request(app).get("/api/alerts").expect(200);
+  assert.ok(policies.body.some((item) => item.type === "stale_observation" && item.asset?._id === String(unobserved._id)));
 });

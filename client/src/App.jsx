@@ -58,6 +58,7 @@ export default function App() {
   const [tagId, setTagId] = useState("");
   const [readerId, setReaderId] = useState("");
   const [scanResult, setScanResult] = useState(null);
+  const [mapFocus, setMapFocus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -346,6 +347,9 @@ export default function App() {
                     <CampusNetwork
                       readers={data.readers}
                       assets={data.assets}
+                      scans={data.scans}
+                      focus={mapFocus}
+                      onFocusHandled={() => setMapFocus(null)}
                       onOpenZone={(zone) => {
                         setSearch(zone);
                         setPage("Assets");
@@ -604,6 +608,22 @@ export default function App() {
                               <CheckCircle2 size={20} /> No policy violations
                               detected.
                             </p>
+                          )}
+                          {scanResult.asset && (
+                            <button
+                              className="secondary"
+                              onClick={() => {
+                                setMapFocus({
+                                  assetId: scanResult.asset._id,
+                                  eventId: scanResult.event._id,
+                                });
+                                setPage("Overview");
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                            >
+                              <MapPin size={16} /> View movement on map{" "}
+                              <ArrowUpRight size={14} />
+                            </button>
                           )}
                         </>
                       ) : (

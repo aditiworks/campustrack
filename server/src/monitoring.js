@@ -100,7 +100,7 @@ export async function checkAssetPolicies() {
     $or: [
       { "checkout.dueAt": { $lt: now } },
       { lastSeenAt: { $lte: cutoff } },
-      { lastSeenAt: { $exists: false }, createdAt: { $lte: cutoff } },
+      { lastSeenAt: null, createdAt: { $lte: cutoff } },
     ],
   });
   for (const asset of assets) {

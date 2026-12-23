@@ -35,7 +35,7 @@ export async function ingestScan(input) {
       {
         _id: asset._id,
         $or: [
-          { lastSeenAt: { $exists: false } },
+          { lastSeenAt: null },
           { lastSeenAt: { $lt: event.observedAt } },
         ],
       },
