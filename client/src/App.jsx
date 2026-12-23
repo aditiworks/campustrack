@@ -24,6 +24,8 @@ import { api, post } from "./api.js";
 import { fmtDate } from "./formatters.js";
 import AssetForm from "./components/AssetForm.jsx";
 import AssetDetail from "./components/AssetDetail.jsx";
+import Welcome from "./components/Welcome.jsx";
+import ScanReceiver from "./components/ScanReceiver.jsx";
 import CampusNetwork from "./components/CampusNetwork.jsx";
 
 const links = [
@@ -40,7 +42,24 @@ const categoryIcons = {
   "Lab Equipment": FlaskConical,
 };
 export default function App() {
-  const [page, setPage] = useState("Overview");
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    function navigate() {
+      setHash(window.location.hash);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  const entry = links.find((label) => "#" + label.toLowerCase().replaceAll(" ", "-") === hash);
+  useEffect(() => {
+    if (entry) window.scrollTo(0, 0);
+    else document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [entry, hash]);
+  return entry ? <Workspace key={entry} initialPage={entry} /> : <Welcome />;
+}
+
+function Workspace({ initialPage }) {
+  const [page, setPage] = useState(initialPage);
   const [data, setData] = useState({
     assets: [],
     readers: [],
@@ -233,8 +252,7 @@ export default function App() {
           <button
             className="brand"
             onClick={() => {
-              setPage("Overview");
-              setError("");
+              window.location.hash = "welcome";
             }}
             aria-label="CampusTrack home"
           >
@@ -279,7 +297,9 @@ export default function App() {
               {loading ? "Connecting" : connected ? "Live" : "Offline"}
             </span>
             <span className="header-divider" />
-            <span className="demo-label">Demo campus</span>
+            <a className="intro-link" href="#welcome">
+              Introduction <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </header>
@@ -299,7 +319,7 @@ export default function App() {
             <>
               {page === "Overview" && (
                 <>
-                  <div className="page-heading">
+                  <div className="overview-intro">
                     <div>
                       <p className="eyebrow">
                         {new Date().toLocaleDateString(undefined, {
@@ -312,7 +332,6 @@ export default function App() {
                       <p className="muted">
                         Last-known locations from campus RFID checkpoints.
                       </p>
-                    </div>
                     <div className="heading-actions">
                       <button
                         className="secondary"
@@ -327,6 +346,8 @@ export default function App() {
                         <Plus size={18} /> Register asset
                       </button>
                     </div>
+                  </div>
+                    <ScanReceiver scans={data.scans} />
                   </div>
                   <div className="stats">
                     {statCards.map(([label, count, Icon, desc]) => (
@@ -696,7 +717,9 @@ export default function App() {
                               <small>
                                 {message.mode === "ollama"
                                   ? "Local language model"
-                                  : "Local records assistant"}
+                                  : message.mode === "ollama-query"
+                                    ? "Ollama · inventory query"
+                                    : "Local records assistant"}
                               </small>
                             )}
                           </div>

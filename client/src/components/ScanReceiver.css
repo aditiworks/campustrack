@@ -1,0 +1,53 @@
+.overview-intro {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, .85fr);
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 26px;
+}
+.overview-intro .eyebrow { text-transform: uppercase; letter-spacing: .13em; }
+.overview-intro .heading-actions { margin-top: 18px; flex-wrap: wrap; }
+.receiver {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f6faee;
+  background-color: #203e35;
+  background-image: radial-gradient(#abcd9840 .8px, transparent .8px);
+  background-size: 12px 12px;
+  padding: 22px 24px 13px;
+  border-radius: 14px;
+}
+.receiver-label, .receiver-controls span, .receiver-reading time {
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+}
+.receiver-label { color: #dbf18f; text-transform: uppercase; letter-spacing: .14em; }
+.receiver-reading { margin: 12px 0 16px; max-width: 75%; overflow-wrap: anywhere; }
+.receiver-reading strong { font: 650 clamp(21px, 2vw, 30px)/1.15 Manrope, sans-serif; }
+.receiver-reading p { margin: 4px 0 2px; }
+.receiver-reading time { color: #cfddcf; }
+.receiver-controls { display: flex; align-items: center; gap: 6px; border-top: 1px solid #afc4af50; padding-top: 8px; }
+.receiver-controls span { margin-right: auto; }
+.receiver-controls button {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; color: #effbcf; background: #284a3f; border: 1px solid #91a78c;
+}
+.receiver-controls button:hover:enabled { background: #436554; }
+.receiver-art {
+  position: absolute; z-index: -1; top: 36%; right: 12%; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 50%; color: #d8ef97;
+  box-shadow: 0 0 0 1px #bdd89750, 0 0 0 19px #adc98910, 0 0 0 20px #bdd89745, 0 0 0 40px #adc9890a, 0 0 0 41px #bdd89735, 0 0 0 64px #adc98908, 0 0 0 65px #bdd89725;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .receiver-reading { animation: receive-reading .36s ease-out; }
+  .receiver-art::after {
+    content: ""; position: absolute; inset: 0; border: 1px solid #d8ef97; border-radius: 50%;
+    animation: receive-pulse 2s ease-out 2 forwards;
+  }
+  @keyframes receive-reading { from { opacity: .25; transform: translateY(4px); } }
+  @keyframes receive-pulse { to { transform: scale(3); opacity: 0; } }
+}
+@media (max-width: 720px) {
+  .overview-intro { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .receiver-art { right: 9%; }
+}

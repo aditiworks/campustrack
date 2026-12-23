@@ -164,6 +164,20 @@ nav {
   background: #a1a69b;
   box-shadow: none;
 }
+.intro-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  color: #385332;
+  font-weight: 700;
+  text-decoration: none;
+}
+.intro-link:hover,
+.intro-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .header-divider {
   width: 1px;
   height: 21px;
@@ -1236,6 +1250,11 @@ select:hover {
     grid-template-columns: 1.5fr 1fr;
   }
 }
+@media (min-width: 901px) and (max-width: 1020px) {
+  .header-inner .nav {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 900px) {
   .header-inner {
     grid-template-columns: 1fr 1fr;
@@ -1274,7 +1293,6 @@ select:hover {
     width: 34px;
     height: 34px;
   }
-  .demo-label,
   .header-divider {
     display: none;
   }
@@ -1438,5 +1456,15 @@ select:hover {
   }
   .message {
     max-width: 95%;
+  }
+}
+@media (max-width: 410px) {
+  .header-status {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0;
+  }
+  .intro-link {
+    min-height: 30px;
   }
 }

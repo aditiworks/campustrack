@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="260" viewBox="0 0 1080 260" role="img" aria-labelledby="title">
+<title id="title">HP ProBook LT-102 checkpoint log from Computer Lab to Library to Main Gate. Gate scan requires review.</title>
+<style>
+text {font: 600 20px Arial,sans-serif;fill:#f7faee}
+.mono {font: 16px monospace;letter-spacing:1px;fill:#cde2ce}
+.accent {fill:#dfff81}
+@media (prefers-reduced-motion:no-preference) {
+  .log {animation: float 4s ease-in-out infinite}
+  .wave {animation: pulse 2s ease-out infinite;transform-origin:93px 105px}
+  .tag {animation: hop 3s ease-in-out infinite}
+  @keyframes float {50%{transform:translateY(-6px)}}
+  @keyframes pulse {from{transform:scale(.5);opacity:1}to{transform:scale(1.35);opacity:0}}
+  @keyframes hop {0%,65%,100%{transform:translateY(0)}75%{transform:translateY(-12px)}85%{transform:translateY(0)}92%{transform:translateY(-4px)}}
+}
+</style>
+<rect width="1080" height="260" rx="22" fill="#102820"/>
+<circle class="wave" cx="93" cy="105" r="59" stroke="#dfff81" fill="none"/>
+<g class="tag" fill="none" stroke="#dfff81" stroke-width="4" stroke-linejoin="round">
+<rect x="63" y="82" width="60" height="41" rx="5"/>
+<path d="M63 123l-10 9h80l-10-9M86 107q7-7 14 0M79 100q14-14 28 0"/>
+<circle cx="93" cy="113" r="1"/>
+</g>
+<text x="174" y="97" class="mono accent">LT-102</text>
+<text x="174" y="133" style="font-size:30px">HP ProBook</text>
+<text x="48" y="209" class="mono">SIMULATED RFID JOURNEY</text>
+<g class="log">
+<rect x="410" y="31" width="625" height="198" rx="17" fill="#213e32" stroke="#57745c"/>
+<path d="M435 81H1010M435 128H1010M435 175H1010" stroke="#44604e"/>
+<text x="442" y="64" class="mono">READER</text><text x="586" y="64" class="mono">CHECKPOINT</text><text x="854" y="64" class="mono">POLICY</text>
+<text x="442" y="112">R-01</text><text x="586" y="112">Computer Lab</text><text x="854" y="112" class="accent">Approved</text>
+<text x="442" y="159">R-02</text><text x="586" y="159">Library</text><text x="854" y="159" class="accent">Approved</text>
+<text x="442" y="206">R-05</text><text x="586" y="206">Main Gate</text><text x="854" y="206" style="fill:#ffbf92">Review</text>
+</g></svg>

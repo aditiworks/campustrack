@@ -286,12 +286,37 @@ try {
             question: "Which assets are last seen in the Library?",
             expected: "No assets currently last seen at Library",
             pass: (a) =>
-              has(a, /no (matching )?assets|none|0 assets/i) &&
-              !has(a, /LT-102/),
+              has(a, /\bLibrary\b/i) &&
+              has(a, /\bno (matching )?assets\b|\bnone\b|\b0 assets\b|:\s*0\.?\s*$/i) &&
+              !has(a, /\b[A-Z]+-\d+\b/i),
           },
         ]
       : []),
   ];
+  if (extended && process.argv.includes("--paraphrases")) {
+    questions.push(
+      {
+        question: "Can you tell me the size of our laptop inventory?",
+        expected: "Two registered laptops",
+        pass: (a) => /Laptop/i.test(a) && /:\s*2\b/.test(a),
+      },
+      {
+        question: "Pull up the equipment last spotted in the Storeroom.",
+        expected: "Only CM-301 in Storeroom",
+        pass: (a) => /CM-301/.test(a) && /Storeroom/i.test(a) && !/(LT|PJ|LE)-/.test(a),
+      },
+      {
+        question: "Which checkpoint picked up the HP ProBook most recently?",
+        expected: "Main Gate",
+        pass: (a) => /Main Gate/i.test(a),
+      },
+      {
+        question: "How many red laptops do we own?",
+        expected: "Request clarification for an unavailable color filter",
+        pass: (a) => /restate|clarify|cannot filter/i.test(a) && !/:\s*\d/.test(a),
+      },
+    );
+  }
   let passed = 0;
   for (const { question, expected, pass } of questions) {
     const startedAt = Date.now();

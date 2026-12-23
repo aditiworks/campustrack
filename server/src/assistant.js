@@ -1,10 +1,19 @@
 import { Asset, Alert, Reader, ScanEvent } from "./models.js";
 
+import { planInventoryQuestion, runInventoryPlan } from "./inventoryPlanner.js";
+
+const inventoryCategories = [
+  { name: "Laptop", terms: /\b(?:laptops?|computers?|notebooks?|pcs?)\b/i },
+  { name: "Projector", terms: /\bprojectors?\b/i },
+  { name: "Camera", terms: /\bcameras?\b/i },
+  { name: "Lab Equipment", terms: /\blab equipment\b/i },
+];
+
 function formatAsset(asset) {
   const location = asset.lastZone
     ? `last observed at ${asset.lastZone}${asset.lastSeenAt ? ` (${asset.lastSeenAt.toISOString()})` : ""}`
     : "No recorded RFID observation";
-  return `${asset.assetCode} — ${asset.name}; RFID tag: ${asset.tagId}; ${location}`;
+  return `${asset.assetCode} — ${asset.name} [${asset.category}]; RFID tag: ${asset.tagId}; ${location}`;
 }
 
 function formatLoan(asset) {
@@ -101,9 +110,11 @@ export async function answerQuestion(question) {
   const matchingAsset = explicitAssets.length === 1 ? explicitAssets[0] : null;
   const zones = await Reader.distinct("zone");
   const requestedZone = zones.find((zone) => text.includes(zone.toLowerCase()));
-  const category = ["Laptop", "Projector", "Camera", "Lab Equipment"].find(
-    (value) => text.includes(value.toLowerCase()),
-  );
+  // A zone such as "Computer Lab" is a location, not an asset category.
+  const inventoryTerms = requestedZone
+    ? text.replace(requestedZone.toLowerCase(), " ")
+    : text;
+  const category = inventoryCategories.find(({ terms }) => terms.test(inventoryTerms))?.name;
   const relevantAssets = explicitAssets.length
     ? explicitAssets
     : assets.filter(
@@ -111,17 +122,6 @@ export async function answerQuestion(question) {
           (!requestedZone || asset.lastZone === requestedZone) &&
           (!category || asset.category === category),
       );
-
-  if (
-    !explicitAssets.length &&
-    !requestedZone &&
-    !category &&
-    !/\b(campus|assets?|equipment|rfid|readers?|scans?|locations?|inventory|laptops?|projectors?|cameras?|checkout|checked out|loans?|borrow\w*|overdue|alerts?|warnings?|incidents?|flagged|suspicious|stolen|theft|gate|movement)\b/i.test(
-      text,
-    )
-  ) {
-    return direct(scopeAnswer);
-  }
 
   if (
     /\b(stolen|theft|steal|left (?:the )?campus|exited (?:the )?campus)\b/i.test(
@@ -229,6 +229,25 @@ export async function answerQuestion(question) {
     !asksForAlerts &&
     !asksForLoans;
 
+  if (process.env.OLLAMA_MODEL && !explicitAssets.length &&
+      !asksForAlerts && !asksForOverdue && !asksForLoans &&
+      !asksForUnobserved && !asksForHistory) {
+    const plan = await planInventoryQuestion(question, zones);
+    if (plan && plan.action !== "other") {
+      return { answer: await runInventoryPlan(plan), mode: "ollama-query" };
+    }
+  }
+  if (
+    !explicitAssets.length &&
+    !requestedZone &&
+    !category &&
+    !/\b(campus|assets?|equipment|rfid|readers?|scans?|locations?|inventory|laptops?|projectors?|cameras?|checkout|checked out|loans?|borrow\w*|overdue|alerts?|warnings?|incidents?|flagged|suspicious|stolen|theft|gate|movement)\b/i.test(
+      text,
+    )
+  ) {
+    return direct(scopeAnswer);
+  }
+
   // Lists, counts and loan deadlines are derived from the records themselves.
   if (!asksForExplanation) {
     if (asksForAlerts || asksForOverdue) {
@@ -260,9 +279,20 @@ export async function answerQuestion(question) {
       );
     }
     if (
+      category && !explicitAssets.length && !asksForHistory &&
+      /\b(?:how many|number of|count|total)\b/.test(text)
+    ) {
+      const count = await Asset.countDocuments({
+        category,
+        ...(requestedZone ? { lastZone: requestedZone } : {}),
+      });
+      const place = requestedZone ? ` last observed in ${requestedZone}` : "";
+      return direct(`Registered assets in the ${category} category${place}: ${count}.`);
+    }
+    if (
       !asksForHistory &&
       !asksCurrentLocation &&
-      (asksInventory ||
+      (asksInventory || category ||
         asksLocation ||
         (/\bcompare\b/.test(text) && explicitAssets.length))
     ) {

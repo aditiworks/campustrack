@@ -28,7 +28,7 @@ test("registration, validation, scan ingestion, alert lifecycle and assistant", 
   ]);
   const payload = {
     assetCode: "LT-TEST",
-    name: "Test laptop",
+    name: "HP ProBook",
     category: "Laptop",
     tagId: "E200TEST",
     homeZone: "Lab",
@@ -125,6 +125,20 @@ test("registration, validation, scan ingestion, alert lifecycle and assistant", 
     lastSeenAt: null,
     createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
   });
+  await Asset.create({
+    ...payload, assetCode: "PJ-1", tagId: "PROJECTOR1", name: "Epson", category: "Projector",
+    lastZone: "Gate",
+  });
+  for (const [question, expected] of [
+    ["How many computers do we have?", "Registered assets in the Laptop category: 2."],
+    ["Count our notebooks", "Registered assets in the Laptop category: 2."],
+    ["Number of PCs in Lab?", "Registered assets in the Laptop category last observed in Lab: 1."],
+    ["How many cameras are registered?", "Registered assets in the Camera category: 0."],
+  ]) {
+    const result = await request(app).post("/api/assistant").send({ question }).expect(200);
+    assert.equal(result.body.answer, expected);
+    assert.equal(result.body.mode, "local-records");
+  }
   const policies = await request(app).get("/api/alerts").expect(200);
   assert.ok(policies.body.some((item) => item.type === "stale_observation" && item.asset?._id === String(unobserved._id)));
 });
